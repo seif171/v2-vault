@@ -1,0 +1,42 @@
+# +1 Beam Power: first version (grey box)
+
+Very early build. Numbers come from the design doc "+1 Beam Power: progression and map (v1)".
+The Studio place is seif's file `D:/new game/beam.rbxl`; this folder is a copy of the code in it.
+
+## Where things go in Studio
+
+| File here | In Studio |
+|---|---|
+| `src/ReplicatedStorage/BeamShared/Config.luau` | `ReplicatedStorage.BeamShared.Config` (all game numbers) |
+| `src/ReplicatedStorage/BeamShared/Format.luau` | `ReplicatedStorage.BeamShared.Format` (1.2K, 5M ...) |
+| `src/ServerScriptService/BeamServer/Main.server.luau` | `ServerScriptService.BeamServer` (Script) |
+| `src/ServerScriptService/BeamServer/*.luau` | ModuleScripts inside `BeamServer` |
+| `src/StarterPlayerScripts/*.client.luau` | LocalScripts in `StarterPlayer.StarterPlayerScripts` |
+| `tools/BuildMap.luau` | run once in the command bar to (re)build `Workspace.BeamMap` |
+
+Other threads own: `StarterGui` + `ReplicatedStorage.FolkStudUI` + `FolkStudClient` (menus/HUD),
+`ServerScriptService.BeamPets` + `ReplicatedStorage.BeamPets` + `Workspace.BeamPetEggs` (pets).
+
+## How it plays
+
+- Power only grows while you stand on an unlocked training platform (no passive gain, no clicking).
+  Gain = platform +N/s x 1.6^rebirths x pets x Fast Training pass. Power stops at 2x the next rebirth cost.
+- Stand on the pink Fire Pad: the beam fires every 4 s, breaks every wall your power beats, pays Wins.
+- Locked platforms: hold E on them to unlock with Wins (some also need rebirths).
+- Rebirth altar (purple, by the Fire Pad): hold E when Power >= rebirth cost (40K, then x2.5 each).
+- Rebirth Gates on the track need 1 / 5 / 10 / 15 / 20 rebirths.
+
+## Testing faster
+
+Set `Config.StudioGainBoost` to 1000 (Studio only), press Play, then set it back to 1.
+
+## For other systems
+
+leaderstats: `Power`, `Wins`, `Rebirths` (display copies; the save lives in `PlayerData`).
+Player attributes: `PowerPerSecond`, `PowerMultiplier`, `PowerCap`, `AtMaxPower`, `RebirthCost`,
+`OwnedPlatforms` ("1,2"), `OnPlatform`, `SavingOff`. Pets set `PetMultiplier`.
+Remotes in `ReplicatedStorage.BeamShared.Remotes`: `RequestRebirth()`, `RequestFire()`,
+`RequestUnlockPlatform(id)`, server to client `Notify(text)`, `BeamFired(player, broken, stopAt)`.
+
+Saving uses DataStore `BeamPower_v1` (Studio: `BeamPower_Studio_v1`) with a session lease. It is off until the
+place is published and "Enable Studio Access to API Services" is on.
