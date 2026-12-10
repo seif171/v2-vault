@@ -1,5 +1,5 @@
 -- Client visuals only (no game logic): draws the beam when anyone fires, hides the glass the local player
--- broke for a few seconds, and hides Rebirth Gates the local player has already opened.
+-- broke for a few seconds, hides Rebirth Gates the local player has already opened, and spins the portal swirl.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -108,4 +108,20 @@ task.spawn(function()
 	local value = stats:WaitForChild("Rebirths") :: NumberValue
 	value.Changed:Connect(refreshGates)
 	refreshGates()
+end)
+
+-- Worlds portal: spin the swirl (if the portal model has one) around its pivot
+task.spawn(function()
+	local stage = map:WaitForChild("Stage")
+	local portalModel = stage:WaitForChild("WorldsPortal", 10)
+	local swirl = portalModel and portalModel:FindFirstChild("Swirl")
+	if not swirl or not swirl:IsA("Model") then
+		return
+	end
+	local base = swirl:GetPivot()
+	local angle = 0
+	game:GetService("RunService").RenderStepped:Connect(function(dt)
+		angle = (angle + dt * 2) % (math.pi * 2)
+		swirl:PivotTo(base * CFrame.Angles(0, 0, -angle))
+	end)
 end)

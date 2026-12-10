@@ -11,6 +11,7 @@ Zones.Map = map
 Zones.Pads = {} :: { [number]: BasePart } -- platform id -> pad part
 Zones.FirePad = map:WaitForChild("FirePad") :: BasePart
 Zones.RebirthAltar = map:WaitForChild("RebirthAltar") :: BasePart
+Zones.WorldsPortal = map:WaitForChild("WorldsPortalZone") :: BasePart
 
 for _, item in map:WaitForChild("Training"):GetChildren() do
 	local pad = item:FindFirstChild("Pad")
@@ -48,6 +49,13 @@ end
 
 function Zones.onFirePad(position: Vector3): boolean
 	return standingOn(Zones.FirePad, position, 8)
+end
+
+-- true when `position` is anywhere inside `part`'s box
+function Zones.inside(part: BasePart, position: Vector3): boolean
+	local rel = part.CFrame:PointToObjectSpace(position)
+	local half = part.Size / 2
+	return math.abs(rel.X) <= half.X and math.abs(rel.Y) <= half.Y and math.abs(rel.Z) <= half.Z
 end
 
 function Zones.near(part: BasePart, position: Vector3, distance: number): boolean

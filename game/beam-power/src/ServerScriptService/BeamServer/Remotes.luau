@@ -33,9 +33,11 @@ local Remotes = {
 	RequestUnlockPlatform = event("RequestUnlockPlatform"), -- (platformId: number)
 	RedeemCode = func("RedeemCode"), -- (code: string) -> ok: boolean, message: string
 	ClaimDaily = func("ClaimDaily"), -- (dayId: "day1".."day7") -> ok: boolean, message: string
+	TravelWorld = func("TravelWorld"), -- (worldName: string) -> ok: boolean, message: string
 	-- server -> client
 	Notify = event("Notify"), -- (text: string)
 	BeamFired = event("BeamFired"), -- (shooter: Player, wallsBroken: number, stoppedAtWall: number)
+	OpenWorlds = event("OpenWorlds"), -- no arguments; the player walked into the Worlds portal, so open the Worlds menu
 }
 folder.Parent = shared
 

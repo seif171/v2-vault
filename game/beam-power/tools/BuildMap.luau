@@ -8,6 +8,7 @@
 --   sunken rectangular hub (x -70..70, z 0..-192) ringed by three grass terraces with voxel trees
 --   entrance apron with "BEAM ZONE" painted on the floor + two fire braziers (south)
 --   main paved path north to a raised stage: Fire Pad, runway gate, Rebirth altar, Worlds portal
+--   (octagon ring with pink gems and a spinning glow on stepped base; walking in opens the Worlds menu)
 --   training pads in two columns on the west strip, beam pedestals on a raised east strip,
 --   small egg corner at the east front (3 egg stands from the pets system), lawns + lamps + flowers
 --   glass track runs north from the gate on a causeway (7 sections x 10 walls)
@@ -410,18 +411,126 @@ for k, s in { 3.4, 2.4, 1.4 } do
 end
 label(altar, "REBIRTH", 11, 10, 140, Color3.fromHex("d9c2ff"))
 
+-- Worlds portal. Everything you see lives in Stage.WorldsPortal so a Blender model can replace that folder
+-- later; the game only needs BeamMap.WorldsPortalZone (invisible box in front of the glow: walking into it
+-- opens the Worlds menu). The client spins Stage.WorldsPortal.Swirl if it exists.
 local portal = folder("WorldsPortal", stage)
-local pcx, pcy, pcz = 42, STAGE_Y + 9, -178
-chamfer(Vector3.new(14, 1.4, 6), Vector3.new(pcx, STAGE_Y + 0.7, pcz), C.dark, portal, 0.5)
-for k = 0, 15 do
-	local a = k / 16 * math.pi * 2
-	box(Vector3.new(2.4, 3.2, 2), CFrame.new(pcx + math.cos(a) * 7, pcy + math.sin(a) * 7, pcz) * CFrame.Angles(0, 0, a),
-		if k % 2 == 0 then C.dark else C.purple, portal, { name = "Ring", mat = if k % 2 == 0 then Enum.Material.SmoothPlastic else Enum.Material.Neon })
+local pcx, pcz = 42, -178
+local BASE_TOP = STAGE_Y + 3
+local R, T, D = 8, 2.6, 3 -- ring centre-line radius, ring thickness, ring depth
+local pcy = BASE_TOP + R + T / 2 - 0.4 -- the bottom side of the ring rests on the top step
+local P = {
+	ring = Color3.fromHex("23243a"),
+	trim = Color3.fromHex("3a3c63"),
+	gem = Color3.fromHex("ff4fb8"),
+	glow = Color3.fromHex("a35cff"),
+	glowMid = Color3.fromHex("c99bff"),
+	glowLight = Color3.fromHex("f3e8ff"),
+}
+local centre = CFrame.new(pcx, pcy, pcz)
+
+-- stepped dark base: three chamfered steps, each one set back from the one below; pink trim on the top step
+for k, s in { { 22, 14, 2 }, { 18, 10, 1 }, { 15, 6.5, 0 } } do
+	chamfer(Vector3.new(s[1], 1, s[2]), Vector3.new(pcx, STAGE_Y + k - 0.5, pcz + s[3]), if k == 2 then P.trim else P.ring, portal, 0.3)
 end
-local disc = box(Vector3.new(0.6, 12, 12), CFrame.new(pcx, pcy, pcz) * CFrame.Angles(0, math.pi / 2, 0), Color3.fromHex("b48cff"), portal,
-	{ name = "PortalDisc", mat = Enum.Material.Neon, tr = 0.25, shape = Enum.PartType.Cylinder })
-disc:SetAttribute("ComingSoon", "Worlds")
-label(disc, "WORLDS", 10, 10, 140, Color3.fromHex("d9c2ff"))
+box(Vector3.new(13, 0.3, 0.4), Vector3.new(pcx, BASE_TOP - 0.15, pcz + 3.3), P.gem, portal, { name = "StepGlow", mat = Enum.Material.Neon })
+
+-- octagon ring: 8 sides with raised trim on both faces and a glowing inner lip
+local side = 2 * (R + T / 2) * math.tan(math.pi / 8)
+for k = 0, 7 do
+	local cf = centre * CFrame.Angles(0, 0, k * math.pi / 4) * CFrame.new(R, 0, 0)
+	box(Vector3.new(T, side, D), cf, P.ring, portal, { name = "RingSide" })
+	for _, f in { 1, -1 } do
+		box(Vector3.new(T - 0.9, side - 2, 0.3), cf * CFrame.new(0.1, 0, f * (D / 2 + 0.15)), P.trim, portal, { name = "RingTrim" })
+	end
+	box(Vector3.new(0.35, side * 0.82, D * 0.7), cf * CFrame.new(-T / 2 - 0.1, 0, 0), P.glow, portal,
+		{ name = "InnerLip", mat = Enum.Material.Neon, collide = false })
+end
+
+-- pink gems: one in a dark setting at every corner, front and back
+for k = 0, 7 do
+	local a = k * math.pi / 4 + math.pi / 8
+	for _, f in { 1, -1 } do
+		local cf = centre * CFrame.Angles(0, 0, a) * CFrame.new(R / math.cos(math.pi / 8), 0, f * (D / 2)) * CFrame.Angles(0, 0, math.pi / 4)
+		box(Vector3.new(2.8, 2.8, 0.5), cf * CFrame.new(0, 0, f * 0.25), P.trim, portal, { name = "GemSetting" })
+		box(Vector3.new(1.9, 1.9, 0.9), cf * CFrame.new(0, 0, f * 0.55), P.gem, portal, { name = "Gem", mat = Enum.Material.Neon })
+	end
+end
+
+-- crest on top: a chamfered dark block holding a big pink gem
+local crestY = pcy + R + T / 2
+chamfer(Vector3.new(6, 1.6, D + 0.6), Vector3.new(pcx, crestY + 0.6, pcz), P.ring, portal, 0.4)
+box(Vector3.new(3, 3, 1.4), CFrame.new(pcx, crestY + 3, pcz) * CFrame.Angles(0, 0, math.pi / 4), P.gem, portal,
+	{ name = "CrestGem", mat = Enum.Material.Neon })
+
+-- glowing centre: layered discs (purple > light purple > white core), walk-through
+local function disc(d, z, color, tr, name)
+	return box(Vector3.new(0.3, d, d), centre * CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0), color, portal,
+		{ name = name, mat = Enum.Material.Neon, tr = tr, shape = Enum.PartType.Cylinder, collide = false })
+end
+disc(14, 0, P.glow, 0.05, "GlowOuter")
+disc(10, 0.2, P.glowMid, 0.1, "GlowMid")
+local core = disc(4.5, 0.4, P.glowLight, 0, "GlowCore")
+local light = Instance.new("PointLight")
+light.Color = P.glow
+light.Range = 20
+light.Brightness = 2
+light.Parent = core
+local sparks = Instance.new("ParticleEmitter") -- default texture (no asset id)
+sparks.Color = ColorSequence.new(P.glowLight, P.glow)
+sparks.LightEmission = 1
+sparks.Size = NumberSequence.new(0.5, 0)
+sparks.Lifetime = NumberRange.new(1, 1.6)
+sparks.Speed = NumberRange.new(1.5, 3)
+sparks.SpreadAngle = Vector2.new(180, 180)
+sparks.Rate = 14
+sparks.Parent = core
+
+-- swirl: three spiral arms of small glowing blocks in one Model, spun by the client around its pivot
+local swirl = Instance.new("Model")
+swirl.Name = "Swirl"
+local pivot = box(Vector3.new(0.2, 0.2, 0.2), centre * CFrame.new(0, 0, 0.6), P.glowLight, swirl, { name = "Pivot", tr = 1, collide = false })
+for arm = 0, 2 do
+	for i = 0, 5 do
+		local a = arm * math.pi * 2 / 3 + i * 0.5
+		local rad = 1.6 + i * 0.95
+		local s = 1.3 - i * 0.12
+		box(Vector3.new(s, s * 0.55, 0.2), centre * CFrame.Angles(0, 0, a) * CFrame.new(rad, 0, 0.6) * CFrame.Angles(0, 0, math.pi / 2),
+			if i < 3 then P.glowLight else P.glowMid, swirl, { name = "SwirlBit", mat = Enum.Material.Neon, tr = 0.1 + i * 0.08, collide = false })
+	end
+end
+swirl.PrimaryPart = pivot
+swirl.Parent = portal
+
+local portalSign = box(Vector3.new(1, 1, 1), Vector3.new(pcx, crestY + 7.5, pcz), P.ring, portal, { name = "PortalSign", tr = 1, collide = false })
+label(portalSign, "🌍 WORLDS", 0, 13, 170, Color3.fromHex("eadbff"))
+
+-- lamp posts on both sides: chamfered foot, round pole with a collar, caged purple lantern, pink finial
+for _, sx in { -1, 1 } do
+	local x, z = pcx + sx * 13.5, pcz + 2
+	chamfer(Vector3.new(2.8, 1.2, 2.8), Vector3.new(x, STAGE_Y + 0.6, z), P.ring, portal, 0.35)
+	cyl(10, 1.1, Vector3.new(x, STAGE_Y + 6, z), P.trim, portal, { name = "LampPole" })
+	box(Vector3.new(1.8, 0.5, 1.8), Vector3.new(x, STAGE_Y + 6, z), P.ring, portal, { name = "LampCollar" })
+	box(Vector3.new(2.8, 0.5, 2.8), Vector3.new(x, STAGE_Y + 11.2, z), P.ring, portal, { name = "LampBase" })
+	local lantern = box(Vector3.new(1.6, 2.2, 1.6), Vector3.new(x, STAGE_Y + 12.55, z), P.glowMid, portal, { name = "Lantern", mat = Enum.Material.Neon })
+	for _, c in { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } } do
+		box(Vector3.new(0.3, 2.2, 0.3), Vector3.new(x + c[1] * 1.0, STAGE_Y + 12.55, z + c[2] * 1.0), P.ring, portal, { name = "LampCage" })
+	end
+	box(Vector3.new(2.8, 0.5, 2.8), Vector3.new(x, STAGE_Y + 13.9, z), P.ring, portal, { name = "LampRoof" })
+	box(Vector3.new(1.8, 0.5, 1.8), Vector3.new(x, STAGE_Y + 14.4, z), P.ring, portal, { name = "LampRoof" })
+	box(Vector3.new(0.9, 0.9, 0.9), Vector3.new(x, STAGE_Y + 15.1, z), P.gem, portal, { name = "LampFinial", mat = Enum.Material.Neon, shape = Enum.PartType.Ball })
+	local lampLight = Instance.new("PointLight")
+	lampLight.Color = P.glow
+	lampLight.Range = 12
+	lampLight.Parent = lantern
+end
+
+-- gameplay zone (kept outside the visual folder so the model can be swapped freely)
+local zoneBottom, zoneTop = STAGE_Y + 1, pcy + R
+local zone = box(Vector3.new(2 * R - 1, zoneTop - zoneBottom, 6), Vector3.new(pcx, (zoneBottom + zoneTop) / 2, pcz + 1.5), P.glow, map,
+	{ name = "WorldsPortalZone", tr = 1, collide = false })
+zone.CanQuery = false
+zone.CanTouch = false
 task.wait()
 
 -- 7. TERRACES: three grass tiers round the hub (west, east, north) with voxel trees ------------------------

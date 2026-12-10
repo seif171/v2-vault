@@ -14,6 +14,7 @@ local Beam = require(script.Beam)
 local Rebirth = require(script.Rebirth)
 local Platforms = require(script.Platforms)
 local Rewards = require(script.Rewards)
+local Portal = require(script.Portal)
 local Zones = require(script.Zones)
 
 local function onPlayerAdded(player: Player)
@@ -22,6 +23,7 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	Stats.setup(player)
+	player:SetAttribute("World", Config.Worlds[1]) -- the world the player is in (only Grassland exists so far)
 	if Config.FastTrainingPassId ~= 0 then
 		task.spawn(function()
 			local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, Config.FastTrainingPassId)
@@ -69,6 +71,7 @@ Beam.start()
 Rebirth.start()
 Platforms.start()
 Rewards.start()
+Portal.start()
 
 -- Stubs: anything in the map with a "ComingSoon" attribute gets a prompt that just says so.
 for _, part in Zones.Map:GetDescendants() do

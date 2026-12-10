@@ -40,6 +40,10 @@ Config.DailyRewards = {
 }
 
 -- Firing
+-- Worlds, in travel order. Only the first is built; the Worlds menu shows the rest as "Coming soon".
+Config.Worlds = { "Grassland" }
+Config.PortalCooldown = 3 -- seconds before walking into the portal can open the Worlds menu again
+
 Config.FireCooldown = 4 -- seconds between shots; glass also grows back after this long
 Config.AutoFireOnPad = true -- standing on the Fire Pad fires by itself (no clicking needed)
 
