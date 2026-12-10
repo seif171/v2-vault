@@ -13,6 +13,7 @@ local Training = require(script.Training)
 local Beam = require(script.Beam)
 local Rebirth = require(script.Rebirth)
 local Platforms = require(script.Platforms)
+local Rewards = require(script.Rewards)
 local Zones = require(script.Zones)
 
 local function onPlayerAdded(player: Player)
@@ -67,6 +68,7 @@ Training.start()
 Beam.start()
 Rebirth.start()
 Platforms.start()
+Rewards.start()
 
 -- Stubs: anything in the map with a "ComingSoon" attribute gets a prompt that just says so.
 for _, part in Zones.Map:GetDescendants() do

@@ -19,11 +19,20 @@ local function event(name: string): RemoteEvent
 	return r
 end
 
+local function func(name: string): RemoteFunction
+	local r = Instance.new("RemoteFunction")
+	r.Name = name
+	r.Parent = folder
+	return r
+end
+
 local Remotes = {
 	-- client -> server
 	RequestRebirth = event("RequestRebirth"), -- no arguments
 	RequestFire = event("RequestFire"), -- no arguments; only works while standing on the Fire Pad
 	RequestUnlockPlatform = event("RequestUnlockPlatform"), -- (platformId: number)
+	RedeemCode = func("RedeemCode"), -- (code: string) -> ok: boolean, message: string
+	ClaimDaily = func("ClaimDaily"), -- (dayId: "day1".."day7") -> ok: boolean, message: string
 	-- server -> client
 	Notify = event("Notify"), -- (text: string)
 	BeamFired = event("BeamFired"), -- (shooter: Player, wallsBroken: number, stoppedAtWall: number)

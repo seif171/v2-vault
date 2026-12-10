@@ -34,6 +34,11 @@ later worlds). The glass track runs north from the gate.
 - Rebirth altar (purple, west of the Fire Pad): hold E when Power >= rebirth cost (40K, then x2.5 each).
 - Rebirth Gates on the track need 1 / 5 / 10 / 15 / 20 rebirths.
 
+## Codes and daily rewards
+
+Codes and the 7 daily rewards are set in `Config.Codes` / `Config.DailyRewards` (codes: BEAMLAUNCH = x2 power 15 min,
+GLASS = 100 Wins). Daily: one claim per 20 h, in order; miss 48 h and it starts again at day 1.
+
 ## Testing faster
 
 Set `Config.StudioGainBoost` to 1000 (Studio only), press Play, then set it back to 1.
@@ -42,9 +47,9 @@ Set `Config.StudioGainBoost` to 1000 (Studio only), press Play, then set it back
 
 leaderstats: `Power`, `Wins`, `Rebirths` (display copies; the save lives in `PlayerData`).
 Player attributes: `PowerPerSecond`, `PowerMultiplier`, `PowerCap`, `AtMaxPower`, `RebirthCost`,
-`OwnedPlatforms` ("1,2"), `OnPlatform`, `SavingOff`. Pets set `PetMultiplier`.
+`OwnedPlatforms` ("1,2"), `OnPlatform`, `SavingOff`, `BoostUntil` (os.time), `DailyNext` (1..7), `DailyReadyAt` (os.time, 0 = now). Pets set `PetMultiplier`.
 Remotes in `ReplicatedStorage.BeamShared.Remotes`: `RequestRebirth()`, `RequestFire()`,
-`RequestUnlockPlatform(id)`, server to client `Notify(text)`, `BeamFired(player, broken, stopAt)`.
+`RequestUnlockPlatform(id)`, RemoteFunctions `RedeemCode(code)` and `ClaimDaily("day1".."day7")` (both return ok, message), server to client `Notify(text)`, `BeamFired(player, broken, stopAt)`.
 
 Saving uses DataStore `BeamPower_v1` (Studio: `BeamPower_Studio_v1`) with a session lease. It is off until the
 place is published and "Enable Studio Access to API Services" is on.

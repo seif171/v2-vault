@@ -24,6 +24,10 @@ export type Data = {
 	Rebirths: number,
 	Platforms: { number }, -- ids of unlocked training platforms
 	Pets: { any }, -- reserved for later
+	Codes: { string }, -- codes already redeemed (upper case)
+	DailyNext: number, -- next daily reward day (1..7)
+	DailyLast: number, -- os.time() of the last daily claim (0 = never)
+	BoostUntil: number, -- os.time() when the x2 power boost ends (0 = none)
 }
 
 export type Profile = {
@@ -47,6 +51,10 @@ local function newData(): Data
 		Rebirths = 0,
 		Platforms = { 1 },
 		Pets = {},
+		Codes = {},
+		DailyNext = 1,
+		DailyLast = 0,
+		BoostUntil = 0,
 	}
 end
 
@@ -77,6 +85,17 @@ local function reconcile(saved: any): Data
 	if type(saved.Pets) == "table" then
 		data.Pets = saved.Pets
 	end
+	if type(saved.Codes) == "table" then
+		for _, code in saved.Codes do
+			if type(code) == "string" and #code <= 40 and #data.Codes < 200 then
+				table.insert(data.Codes, code)
+			end
+		end
+	end
+	local nextDay = math.floor(num(saved.DailyNext))
+	data.DailyNext = if nextDay >= 1 and nextDay <= 7 then nextDay else 1
+	data.DailyLast = math.floor(num(saved.DailyLast))
+	data.BoostUntil = math.floor(num(saved.BoostUntil))
 	return data
 end
 
@@ -217,6 +236,7 @@ local function save(player: Player, profile: Profile, release: boolean)
 	local s = store :: DataStore
 	local snapshot = table.clone(profile.Data)
 	snapshot.Platforms = table.clone(profile.Data.Platforms)
+	snapshot.Codes = table.clone(profile.Data.Codes)
 	local ok = withRetry("save " .. player.Name, function()
 		s:UpdateAsync(keyFor(player), function(old: any, keyInfo: DataStoreKeyInfo?)
 			if type(old) == "table" then

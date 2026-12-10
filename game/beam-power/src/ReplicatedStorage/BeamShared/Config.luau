@@ -14,6 +14,31 @@ Config.TrainTick = 0.25
 Config.FastTrainingPassId = 0
 Config.FastTrainingMultiplier = 1.5
 
+-- Timed power boost (from codes and daily day 5)
+Config.BoostMultiplier = 2
+
+-- Codes: type in the Shop's Codes box. Keys are UPPER CASE. Each player can use each code once.
+-- Reward kinds: Boost (x2 power for Minutes), Wins (amount), Power (amount, still capped).
+Config.Codes = {
+	BEAMLAUNCH = { Kind = "Boost", Minutes = 15 },
+	GLASS = { Kind = "Wins", Amount = 100 },
+}
+
+-- Daily rewards: claim one a day in order (day1..day7), then it starts again.
+-- Miss more than DailyResetHours and the streak goes back to day 1.
+-- Kinds: Power (capped), Boost, Wins, Egg (free hatch from the pets system; falls back to Wins).
+Config.DailyCooldownHours = 20
+Config.DailyResetHours = 48
+Config.DailyRewards = {
+	{ Kind = "Power", Amount = 500 },
+	{ Kind = "Power", Amount = 1_000 },
+	{ Kind = "Egg", Egg = "Sprout", FallbackWins = 150 },
+	{ Kind = "Power", Amount = 5_000 },
+	{ Kind = "Boost", Minutes = 15 },
+	{ Kind = "Egg", Egg = "Meadow", FallbackWins = 2_500 },
+	{ Kind = "Egg", Egg = "Grove", FallbackWins = 25_000 },
+}
+
 -- Firing
 Config.FireCooldown = 4 -- seconds between shots; glass also grows back after this long
 Config.AutoFireOnPad = true -- standing on the Fire Pad fires by itself (no clicking needed)

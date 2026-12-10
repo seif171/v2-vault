@@ -1,7 +1,7 @@
 -- Keeps what players can see in step with their save:
 --   leaderstats: Power, Wins, Rebirths (NumberValue)
 --   player attributes: RebirthCost, PowerCap, AtMaxPower, PowerMultiplier, OwnedPlatforms ("1,2,3"),
---                      PowerPerSecond, OnPlatform, SavingOff
+--                      PowerPerSecond, OnPlatform, SavingOff, BoostUntil, DailyNext, DailyReadyAt
 -- Other code changes profile.Data, then calls Stats.sync(player).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,7 +21,7 @@ function Stats.owns(data: PlayerData.Data, platformId: number): boolean
 	return table.find(data.Platforms, platformId) ~= nil
 end
 
--- Total power gain multiplier: rebirths x pets x Fast Training pass.
+-- Total power gain multiplier: rebirths x pets x Fast Training pass x timed boost (codes, daily day 5).
 -- The pets system (server side) sets the player attribute "PetMultiplier" (1 = no bonus).
 -- "FastTraining" is set true by Main when the player owns the Fast Training gamepass.
 function Stats.powerMultiplier(data: PlayerData.Data, player: Player?): number
@@ -34,6 +34,9 @@ function Stats.powerMultiplier(data: PlayerData.Data, player: Player?): number
 		if player:GetAttribute("FastTraining") == true then
 			mult *= Config.FastTrainingMultiplier
 		end
+	end
+	if data.BoostUntil > os.time() then
+		mult *= Config.BoostMultiplier
 	end
 	return mult
 end
@@ -70,6 +73,9 @@ function Stats.sync(player: Player)
 		table.insert(ids, tostring(id))
 	end
 	player:SetAttribute("OwnedPlatforms", table.concat(ids, ","))
+	player:SetAttribute("BoostUntil", data.BoostUntil)
+	player:SetAttribute("DailyNext", data.DailyNext)
+	player:SetAttribute("DailyReadyAt", if data.DailyLast == 0 then 0 else data.DailyLast + Config.DailyCooldownHours * 3600)
 end
 
 function Stats.notify(player: Player, text: string)
