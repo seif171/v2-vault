@@ -12,10 +12,18 @@ The Studio place is seif's file `D:/new game/beam.rbxl`; this folder is a copy o
 | `src/ServerScriptService/BeamServer/Main.server.luau` | `ServerScriptService.BeamServer` (Script) |
 | `src/ServerScriptService/BeamServer/*.luau` | ModuleScripts inside `BeamServer` |
 | `src/StarterPlayerScripts/*.client.luau` | LocalScripts in `StarterPlayer.StarterPlayerScripts` |
-| `tools/BuildMap.luau` | run once in the command bar to (re)build `Workspace.BeamMap` |
+| `tools/BuildMap.luau` | run once in the command bar to (re)build `Workspace.BeamMap` (Grassland hub + track) |
 
 Other threads own: `StarterGui` + `ReplicatedStorage.FolkStudUI` + `FolkStudClient` (menus/HUD),
 `ServerScriptService.BeamPets` + `ReplicatedStorage.BeamPets` + `Workspace.BeamPetEggs` (pets).
+
+## Map (world 1: Grassland)
+
+Sunken stud-style hub ringed by three grass terraces with voxel trees. South: "BEAM ZONE" entrance with two fire
+braziers and the spawn. West: 15 training pads in two columns. East front: small fenced egg corner (the pets system's
+3 stands). East: raised deck with 8 beam pedestals (stubs). Centre: paved paths, lawns, flower beds, lamp posts.
+North: raised stage with the Fire Pad, the runway gate, the Rebirth altar (west) and a Worlds portal (east, stub for
+later worlds). The glass track runs north from the gate.
 
 ## How it plays
 
@@ -23,7 +31,7 @@ Other threads own: `StarterGui` + `ReplicatedStorage.FolkStudUI` + `FolkStudClie
   Gain = platform +N/s x 1.6^rebirths x pets x Fast Training pass. Power stops at 2x the next rebirth cost.
 - Stand on the pink Fire Pad: the beam fires every 4 s, breaks every wall your power beats, pays Wins.
 - Locked platforms: hold E on them to unlock with Wins (some also need rebirths).
-- Rebirth altar (purple, by the Fire Pad): hold E when Power >= rebirth cost (40K, then x2.5 each).
+- Rebirth altar (purple, west of the Fire Pad): hold E when Power >= rebirth cost (40K, then x2.5 each).
 - Rebirth Gates on the track need 1 / 5 / 10 / 15 / 20 rebirths.
 
 ## Testing faster
